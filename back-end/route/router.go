@@ -22,4 +22,5 @@ func SetupRouter() {
 	http.HandleFunc("/", handlers.MainPage)
 	http.HandleFunc("/watch/film/", handlers.WatchFilmPage)
 	http.HandleFunc("/cinema", handlers.CinemaPage)
+	http.HandleFunc("/api/films", handlers.GetFilms)
 }

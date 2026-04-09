@@ -1,18 +1,41 @@
-const tr_img=document.getElementById("trailer-img")
-const tr_video=document.getElementById("trailer-video")
-const bigDescription=document.querySelector(".m_big_description")
-const tr_logo=document.getElementById("trailer-logo")
-const trailer_container=document.querySelector(".m_trailer_container")
+const videoSrc = []
+const imgSrc = []
+const logoSrc = []
+const text = []
+let count = 0
+async function loadFilms() {
+    const response=await fetch("/api/films")
+    if(response.ok){
+         const films=await response.json()
+         console.log(films)
+   
+         films.forEach(item=>{
+            if(item.card.is_horizontal==true){
+                console.log(item.card.path)
+                videoSrc.push(item.trailer.path)
+                imgSrc.push(item.card.path)
+                logoSrc.push(item.logo.path)
+                text.push(item.description)
+                count+=1
+                
+            }
+         });
+
+    console.log(films)
+    }
+}
+loadFilms()
+const tr_img = document.getElementById("trailer-img")
+const tr_video = document.getElementById("trailer-video")
+const bigDescription = document.querySelector(".m_big_description")
+const tr_logo = document.getElementById("trailer-logo")
+const trailer_container = document.querySelector(".m_trailer_container")
 const DELAY = 7000;
-const h_btns=document.querySelectorAll(".h_btn")
-const rightArrow=document.querySelector(".rightArrow")
-const leftArrow=document.querySelector(".leftArrow")
-const videoSrc=["Attack on Titan Season 1 Trailer [LV-nazLVmgo].f248.webm","dandadan.mp4"]
-const imgSrc=["//avatars.mds.yandex.net/get-ott/212840/2a00000186a8b7a1951185c6175ed0f07fd0/2016x1134","//avatars.mds.yandex.net/get-ott/1652588/2a000001981bf0c61fd778cd9bc97146001c/2016x1134"]
-const logoSrc=["//avatars.mds.yandex.net/get-ott/1531675/2a0000018e7eebec99e598e322d5f2ebc8cb/960x540","//avatars.mds.yandex.net/get-ott/2419418/2a00000199baba1d2b377a01006f01546779/960x540"]
-const text=["Люди сражаются с титанами, которые мечтают их съесть. Финал самого эпичного аниме современности","Внучка медиума и юный уфолог внезапно встречают призраков и пришельцев. Хитовое аниме — безумное и смешное"]
-const count=2
-let counter=0
+const h_btns = document.querySelectorAll(".h_btn")
+const rightArrow = document.querySelector(".rightArrow")
+const leftArrow = document.querySelector(".leftArrow")
+
+let counter = 0
 
 function isImg(newVideoSrc = null) {
     tr_video.pause();
@@ -21,7 +44,6 @@ function isImg(newVideoSrc = null) {
     tr_img.classList.remove('m_tc_opacityOn');
     bigDescription.classList.remove('m_tc_opacityOn');
     setTimeout(() => {
-        // ← вот главное изменение: сначала чистим src
         tr_video.src = "";
         tr_video.load();
         if (newVideoSrc) {
@@ -30,7 +52,7 @@ function isImg(newVideoSrc = null) {
     }, 1500);
 }
 
-function isVideo(){
+function isVideo() {
     tr_video.play();
     tr_video.classList.remove('m_tc_opacityOn');
     tr_logo.classList.remove('m_tc_opacityOn');
@@ -38,31 +60,25 @@ function isVideo(){
     bigDescription.classList.add('m_tc_opacityOn');
 }
 
-rightArrow.addEventListener("click",()=>{
+rightArrow.addEventListener("click", () => {
     observer.disconnect();
     counter++
-    if(counter==count) counter=0
+    if (counter == count) counter = 0
     tr_img.src = imgSrc[counter];
     tr_logo.src = logoSrc[counter];
-    isImg("/static/assets/main-cinema/" + videoSrc[counter])
-    bigDescription.innerHTML=`
-        <img src="${logoSrc[counter]}"> 
-        <p>${text[counter]}</p>
-    `
+    isImg(videoSrc[counter])
+    bigDescription.innerHTML = `<img src="${logoSrc[counter]}"><p>${text[counter]}</p>`
     observer.observe(trailer_container)
 })
 
-leftArrow.addEventListener("click",()=>{
+leftArrow.addEventListener("click", () => {
     observer.disconnect();
     counter--
-    if(counter==-1) counter=count-1
+    if (counter == -1) counter = count - 1
     tr_img.src = imgSrc[counter];
     tr_logo.src = logoSrc[counter];
-    isImg("/static/assets/main-cinema/" + videoSrc[counter])
-    bigDescription.innerHTML=`
-        <img src="${logoSrc[counter]}"> 
-        <p>${text[counter]}</p>
-    `
+    isImg( videoSrc[counter])
+    bigDescription.innerHTML = `<img src="${logoSrc[counter]}"><p>${text[counter]}</p>`
     observer.observe(trailer_container)
 })
 
@@ -70,23 +86,19 @@ const observer = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
         const card = entry.target;
         if (entry.isIntersecting) {
-            card._timer = setTimeout(() => {
-                isVideo()
-            }, DELAY);
+            card._timer = setTimeout(() => { isVideo() }, DELAY);
         } else {
             clearTimeout(card._timer);
             isImg()
         }
     });
-}, {
-    threshold: 0.5
-});
+}, { threshold: 0.5 });
 
 observer.observe(trailer_container)
 
-h_btns.forEach(btn=>{
-    btn.addEventListener("click",()=>{
-        for(const temp of h_btns)
+h_btns.forEach(btn => {
+    btn.addEventListener("click", () => {
+        for (const temp of h_btns)
             if (temp.classList.contains("h_select_btn")) {
                 temp.classList.remove("h_select_btn")
                 break
@@ -94,3 +106,18 @@ h_btns.forEach(btn=>{
         btn.classList.add("h_select_btn")
     })
 })
+
+// Горизонтальный скролл со стрелками
+document.querySelectorAll('.am-teka-wrapper').forEach(wrapper => {
+    const cont = wrapper.querySelector('.am-teka-cont');
+    const btnLeft = wrapper.querySelector('.am-arrow-left');
+    const btnRight = wrapper.querySelector('.am-arrow-right');
+    const scrollAmount = 600;
+
+    btnLeft.addEventListener('click', () => {
+        cont.scrollBy({ left: -scrollAmount, behavior: 'smooth' });
+    });
+    btnRight.addEventListener('click', () => {
+        cont.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+    });
+});
